@@ -1,0 +1,112 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  binaries:
+    name: Build ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-musl
+            cross: true
+          - os: ubuntu-latest
+            target: aarch64-unknown-linux-musl
+            cross: true
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            cross: false
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            cross: false
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            cross: false
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+      - name: Install cross
+        if: matrix.cross
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cross
+      - name: Build (cargo)
+        if: ${{ !matrix.cross }}
+        run: cargo build --release --locked --target ${{ matrix.target }}
+      - name: Build (cross)
+        if: matrix.cross
+        run: cross build --release --locked --target ${{ matrix.target }}
+      - name: Archive (unix)
+        if: ${{ matrix.target != 'x86_64-pc-windows-msvc' }}
+        run: |
+          staging="zrok3-${GITHUB_REF_NAME}-${{ matrix.target }}"
+          mkdir -p "${staging}"
+          cp "target/${{ matrix.target }}/release/zrok3" "${staging}/"
+          cp README.md LICENSE "${staging}/"
+          tar czf "${staging}.tar.gz" "${staging}"
+      - name: Archive (windows)
+        if: ${{ matrix.target == 'x86_64-pc-windows-msvc' }}
+        shell: bash
+        run: |
+          staging="zrok3-${GITHUB_REF_NAME}-${{ matrix.target }}"
+          mkdir -p "${staging}"
+          cp "target/${{ matrix.target }}/release/zrok3.exe" "${staging}/"
+          cp README.md LICENSE "${staging}/"
+          7z a "${staging}.zip" "${staging}"
+      - name: Upload archive
+        uses: actions/upload-artifact@v7
+        with:
+          name: binary-${{ matrix.target }}
+          path: |
+            zrok3-*-${{ matrix.target }}.tar.gz
+            zrok3-*-${{ matrix.target }}.zip
+          if-no-files-found: error
+
+  release:
+    name: Publish release
+    needs: [binaries]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Download artifacts
+        uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Generate checksums
+        run: |
+          cd dist
+          sha256sum *.tar.gz *.zip > checksums-sha256.txt
+          cat checksums-sha256.txt
+      - name: Create release
+        uses: softprops/action-gh-release@v3
+        with:
+          files: |
+            dist/*.tar.gz
+            dist/*.zip
+            dist/checksums-sha256.txt
+          fail_on_unmatched_files: true
+          generate_release_notes: true
+          body: |
+            Prebuilt `zrok3` binaries for Linux (amd64/arm64, static musl),
+            macOS (amd64/arm64) and Windows (amd64).
+
+            Built on the [zrok-rs SDK](https://github.com/aldan9610/zrok-rust-sdk).
+            See the [changelog](https://github.com/aldan9610/zrok3/blob/main/CHANGELOG.md)
+            and the [README](https://github.com/aldan9610/zrok3#readme) for details.
