@@ -5,10 +5,32 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.1] - 2026-12-27
+
+### Fixed
+
+- `share create` now works against a real zrok v2 controller: the SDK
+  (pinned to `v0.1.2`) always sends `authScheme: none`, which the
+  controller requires (an empty scheme is rejected with
+  `error parsing auth scheme`).
+
+### Changed
+
+- `share create` defaults to `permissionMode: closed`, like the `zrok2`
+  CLI; the previous `--permission-mode` flag is replaced by `--open`
+  (opt in) and `--access-grant` (repeatable, keeps the share closed).
+- Bumped `zrok-rs` to `v0.1.2` and updated the dead repository links.
+
+### Added
+
+- `share create --oauth-provider`, `--oauth-email-domain` (repeatable)
+  and `--oauth-refresh-interval` flags, mirroring
+  `zrok2 share public --oauth-*`.
+
 ## [0.1.0] - 2026-12-05
 
 Initial release, extracted from the `zrok-rs` repository (now
-[zrok-rust-sdk](https://github.com/aldan9610/zrok-rust-sdk)), where the client
+[zrok-rust-sdk](https://github.com/reavermodels/zrok-rust-sdk)), where the client
 was previously shipped as the `zrok-rs` binary.
 
 ### Added
@@ -31,4 +53,4 @@ was previously shipped as the `zrok-rs` binary.
   prebuilt static binaries for Linux amd64/arm64, macOS amd64/arm64 and
   Windows amd64 with SHA-256 checksums.
 
-[0.1.0]: https://github.com/aldan9610/zrok3/releases/tag/v0.1.0
+[0.1.0]: https://github.com/reavermodels/zrok3/releases/tag/v0.1.0

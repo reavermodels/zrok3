@@ -107,6 +107,6 @@ jobs:
             Prebuilt `zrok3` binaries for Linux (amd64/arm64, static musl),
             macOS (amd64/arm64) and Windows (amd64).
 
-            Built on the [zrok-rs SDK](https://github.com/aldan9610/zrok-rust-sdk).
-            See the [changelog](https://github.com/aldan9610/zrok3/blob/main/CHANGELOG.md)
-            and the [README](https://github.com/aldan9610/zrok3#readme) for details.
+            Built on the [zrok-rs SDK](https://github.com/reavermodels/zrok-rust-sdk).
+            See the [changelog](https://github.com/reavermodels/zrok3/blob/main/CHANGELOG.md)
+            and the [README](https://github.com/reavermodels/zrok3#readme) for details.

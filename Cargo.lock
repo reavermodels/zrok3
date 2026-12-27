@@ -1619,8 +1619,8 @@ checksum = "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"
 
 [[package]]
 name = "zrok-rs"
-version = "0.1.1"
-source = "git+https://github.com/aldan9610/zrok-rust-sdk.git?tag=v0.1.1#b52e3ca9c05d694f59473317adf1bd5d1d834f11"
+version = "0.1.2"
+source = "git+https://github.com/reavermodels/zrok-rust-sdk.git?tag=v0.1.2#6cdda942a58686ffc109c90e1d79e597eaa92461"
 dependencies = [
  "reqwest",
  "rustls",
@@ -1632,7 +1632,7 @@ dependencies = [
 
 [[package]]
 name = "zrok3"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "clap",
  "rpassword",

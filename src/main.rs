@@ -1,11 +1,11 @@
 //! `zrok3`: command line client for [zrok](https://zrok.io), built on the
-//! [`zrok-rs`](https://github.com/aldan9610/zrok-rust-sdk) SDK.
+//! [`zrok-rs`](https://github.com/reavermodels/zrok-rust-sdk) SDK.
 
 use clap::{Parser, Subcommand, ValueEnum};
 use zrok_rs::{
     AccessRequest, BackendMode, CreateShareNameRequest, ListAccessesParams, ListSharesParams,
-    NameSelection, PermissionMode, ShareMode, ShareRequest, UnaccessRequest, UnshareRequest,
-    UpdateShareRequest, ZrokClient,
+    NameSelection, ShareMode, ShareRequest, UnaccessRequest, UnshareRequest, UpdateShareRequest,
+    ZrokClient,
 };
 
 #[derive(Parser)]
@@ -159,9 +159,21 @@ enum ShareCommand {
         /// Basic-auth user, as USER:PASSWORD
         #[arg(long = "basic-auth")]
         basic_auth: Vec<String>,
-        /// Access policy of the share
-        #[arg(long, value_parser = parse_permission_mode)]
-        permission_mode: Option<PermissionMode>,
+        /// OAuth provider, e.g. github or google
+        #[arg(long)]
+        oauth_provider: Option<String>,
+        /// Email domain allowed by the OAuth check (repeatable)
+        #[arg(long = "oauth-email-domain")]
+        oauth_email_domains: Vec<String>,
+        /// Interval the OAuth check refreshes at, e.g. 24h
+        #[arg(long)]
+        oauth_refresh_interval: Option<String>,
+        /// Accounts allowed to access the share while it stays closed
+        #[arg(long = "access-grant")]
+        access_grants: Vec<String>,
+        /// Open the share to any account (default: closed, like zrok2)
+        #[arg(long)]
+        open: bool,
     },
     /// Update the access grants of a share (PATCH /api/v2/share)
     Update {
@@ -317,10 +329,6 @@ fn parse_share_mode(value: &str) -> Result<ShareMode, String> {
 }
 
 fn parse_backend_mode(value: &str) -> Result<BackendMode, String> {
-    value.parse()
-}
-
-fn parse_permission_mode(value: &str) -> Result<PermissionMode, String> {
     value.parse()
 }
 
@@ -485,7 +493,11 @@ async fn run_share(
             target,
             names,
             basic_auth,
-            permission_mode,
+            oauth_provider,
+            oauth_email_domains,
+            oauth_refresh_interval,
+            access_grants,
+            open,
         } => {
             let name_selections = names
                 .iter()
@@ -516,11 +528,20 @@ async fn run_share(
                 request.name_selections = Some(name_selections);
             }
             if !basic_auth_users.is_empty() {
-                request.auth_scheme = Some("basic".to_string());
-                request.basic_auth_users = Some(basic_auth_users);
+                request = request.with_basic_auth(basic_auth_users);
             }
-            if let Some(permission_mode) = permission_mode {
-                request.permission_mode = Some(permission_mode);
+            if let Some(provider) = oauth_provider {
+                request = request.with_oauth(
+                    provider,
+                    (!oauth_email_domains.is_empty()).then_some(oauth_email_domains),
+                    oauth_refresh_interval,
+                );
+            }
+            if !access_grants.is_empty() {
+                request = request.with_access_grants(access_grants);
+            }
+            if open {
+                request = request.with_open_permission();
             }
             let response = client.share().share(&request).await?;
             print_json(&response);

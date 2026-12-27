@@ -1,11 +1,11 @@
 # zrok3
 
 Command line client for [zrok](https://zrok.io), built on the
-[`zrok-rs`](https://github.com/aldan9610/zrok-rust-sdk) Rust SDK.
+[`zrok-rs`](https://github.com/reavermodels/zrok-rust-sdk) Rust SDK.
 
-[![CI](https://github.com/aldan9610/zrok3/actions/workflows/ci.yml/badge.svg)](https://github.com/aldan9610/zrok3/actions/workflows/ci.yml)
-[![Release](https://github.com/aldan9610/zrok3/actions/workflows/release.yml/badge.svg)](https://github.com/aldan9610/zrok3/actions/workflows/release.yml)
-[![Latest release](https://img.shields.io/github/v/release/aldan9610/zrok3)](https://github.com/aldan9610/zrok3/releases/latest)
+[![CI](https://github.com/reavermodels/zrok3/actions/workflows/ci.yml/badge.svg)](https://github.com/reavermodels/zrok3/actions/workflows/ci.yml)
+[![Release](https://github.com/reavermodels/zrok3/actions/workflows/release.yml/badge.svg)](https://github.com/reavermodels/zrok3/actions/workflows/release.yml)
+[![Latest release](https://img.shields.io/github/v/release/reavermodels/zrok3)](https://github.com/reavermodels/zrok3/releases/latest)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 [zrok](https://zrok.io) is an open-source, zero-trust sharing platform built on
@@ -25,12 +25,12 @@ access, frontend and agent operations are easy to script from any shell.
 ## Installation
 
 Grab a prebuilt binary from the
-[releases page](https://github.com/aldan9610/zrok3/releases/latest) — Linux
+[releases page](https://github.com/reavermodels/zrok3/releases/latest) — Linux
 (amd64/arm64, static musl), macOS (amd64/arm64) and Windows (amd64) — or build
 it from source (requires Rust 1.85+):
 
 ```bash
-cargo install --git https://github.com/aldan9610/zrok3
+cargo install --git https://github.com/reavermodels/zrok3
 ```
 
 ## Usage
@@ -56,6 +56,29 @@ $ zrok3 share create --env-zid zid-... \
   "shareToken": "shr-..."
 }
 
+$ zrok3 share create --env-zid zid-... \
+    --share-mode public --backend-mode proxy --target http://localhost:8080 \
+    --basic-auth user:pass                      # authScheme: basic
+$ zrok3 share create --env-zid zid-... \
+    --share-mode public --backend-mode proxy --target http://localhost:8080 \
+    --oauth-provider github --oauth-email-domain example.com   # authScheme: oauth
+$ zrok3 share create --env-zid zid-... \
+    --share-mode private --backend-mode tcpTunnel --target 127.0.0.1:5432 \
+    --access-grant dev@example.com              # closed share with grants (default)
+$ zrok3 share create --env-zid zid-... \
+    --share-mode private --backend-mode socks --target "" --open   # open to any account
+```
+
+New shares are created **closed** (only `--access-grant` accounts can access
+them) and with `authScheme: none`, matching the `zrok2` CLI defaults; pass
+`--open` to open a share to any account.
+
+`zrok3` manages the control plane only. It creates, updates and deletes
+shares and accesses, but it does not transport traffic: the bytes flow over
+the OpenZiti overlay, served by the environment binary or agent (`zrok3
+agent share`/`agent access` drive an enrolled agent).
+
+```console
 $ zrok3 share list --env-zid zid-...
 $ zrok3 share get shr-...
 $ zrok3 metrics share shr-... --duration 24h
@@ -87,7 +110,7 @@ cargo build --release
 ## The SDK behind it
 
 `zrok3` is a thin shell over the async
-[`zrok-rs`](https://github.com/aldan9610/zrok-rust-sdk) SDK; if you want to
+[`zrok-rs`](https://github.com/reavermodels/zrok-rust-sdk) SDK; if you want to
 build zrok automation in Rust, use the SDK directly.
 
 ## License

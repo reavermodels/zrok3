@@ -1,11 +1,11 @@
 [package]
 name = "zrok3"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Command line client for zrok, built on the zrok-rs SDK."
 license = "Apache-2.0"
-repository = "https://github.com/aldan9610/zrok3"
+repository = "https://github.com/reavermodels/zrok3"
 readme = "README.md"
 keywords = ["zrok", "ziti", "tunnel", "networking", "cli"]
 categories = ["command-line-utilities", "network-programming"]
@@ -15,7 +15,7 @@ name = "zrok3"
 path = "src/main.rs"
 
 [dependencies]
-zrok-rs = { git = "https://github.com/aldan9610/zrok-rust-sdk.git", tag = "v0.1.1" }
+zrok-rs = { git = "https://github.com/reavermodels/zrok-rust-sdk.git", tag = "v0.1.2" }
 clap = { version = "4", features = ["derive", "env"] }
 rpassword = "7"
 serde = "1"
